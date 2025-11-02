@@ -66,7 +66,6 @@ manager.book("trader1", trade_id, {
 
 ## Documentation
 
-- [Quick Start Guide](QUICKSTART.md) - Get running in 5 minutes
 - [User Guide](docs/USER_GUIDE.md) - Complete workflows and best practices
 - [API Reference](docs/API.md) - Detailed method documentation
 - [Architecture](docs/ARCHITECTURE.md) - Design decisions and patterns
