@@ -50,7 +50,7 @@ def test_scenario_1_simple_approval_flow(
     execution_confirmation: dict,
 ) -> None:
     """Test Scenario 1: Simple approval flow.
-    
+
     1. User1 submits trade (Draft → PendingApproval)
     2. User2 accepts trade (PendingApproval → Approved)
     3. User2 sends to execute (Approved → SentToCounterparty)
@@ -93,7 +93,7 @@ def test_scenario_2_update_requiring_reapproval(
     manager: TradeManager, valid_trade_details: dict
 ) -> None:
     """Test Scenario 2: Update requiring reapproval.
-    
+
     1. User1 submits trade (Draft → PendingApproval)
     2. User2 updates notional amount (PendingApproval → NeedsReapproval)
     3. User1 reapproves (NeedsReapproval → Approved)
@@ -143,7 +143,7 @@ def test_scenario_3_cancellation(
     manager: TradeManager, valid_trade_details: dict
 ) -> None:
     """Test Scenario 3: Cancellation.
-    
+
     1. User1 submits trade (Draft → PendingApproval)
     2. User2 cancels (PendingApproval → Cancelled)
     """

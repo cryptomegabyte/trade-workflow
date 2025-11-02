@@ -5,7 +5,7 @@ from enum import Enum
 
 class TradeState(str, Enum):
     """Enumeration of possible trade states in the workflow.
-    
+
     States flow from Draft through various approval stages to terminal states
     (Executed or Cancelled).
     """

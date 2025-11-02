@@ -7,7 +7,7 @@ from .exceptions import InvalidStateTransitionError, TerminalStateError
 
 class TradeStateMachine:
     """Manages state transitions and validates workflow rules.
-    
+
     Implements the state machine logic for the trade approval workflow,
     including transition validation and state-specific rules.
     """
@@ -58,11 +58,11 @@ class TradeStateMachine:
     @classmethod
     def can_transition(cls, current_state: TradeState, action: ActionType) -> bool:
         """Check if an action is allowed from the current state.
-        
+
         Args:
             current_state: Current state of the trade
             action: Action to be performed
-            
+
         Returns:
             True if transition is allowed, False otherwise
         """
@@ -72,14 +72,14 @@ class TradeStateMachine:
     @classmethod
     def get_next_state(cls, current_state: TradeState, action: ActionType) -> TradeState:
         """Get the resulting state after performing an action.
-        
+
         Args:
             current_state: Current state of the trade
             action: Action to be performed
-            
+
         Returns:
             The resulting state after the action
-            
+
         Raises:
             InvalidStateTransitionError: If transition is not allowed
         """
@@ -111,16 +111,16 @@ class TradeStateMachine:
         cls, current_state: TradeState, action: ActionType
     ) -> TradeState:
         """Validate and return the next state for a transition.
-        
+
         This is the main method to use for state transitions.
-        
+
         Args:
             current_state: Current state of the trade
             action: Action to be performed
-            
+
         Returns:
             The resulting state after the action
-            
+
         Raises:
             StateTransitionError: If transition is not allowed
         """
@@ -129,10 +129,10 @@ class TradeStateMachine:
     @classmethod
     def get_allowed_actions(cls, current_state: TradeState) -> list[ActionType]:
         """Get list of allowed actions from the current state.
-        
+
         Args:
             current_state: Current state of the trade
-            
+
         Returns:
             List of allowed actions (empty for terminal states)
         """
@@ -141,10 +141,10 @@ class TradeStateMachine:
     @classmethod
     def is_terminal_state(cls, state: TradeState) -> bool:
         """Check if a state is terminal (no further transitions allowed).
-        
+
         Args:
             state: State to check
-            
+
         Returns:
             True if state is terminal, False otherwise
         """

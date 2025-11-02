@@ -38,7 +38,7 @@ def print_history(manager: TradeManager, trade_id: str) -> None:
 
 def scenario_1_simple_approval_flow() -> None:
     """Demonstrate Scenario 1: Simple approval flow.
-    
+
     1. User1 submits trade (Draft → PendingApproval)
     2. User2 accepts trade (PendingApproval → Approved)
     3. User2 sends to execute (Approved → SentToCounterparty)
@@ -106,7 +106,7 @@ def scenario_1_simple_approval_flow() -> None:
 
 def scenario_2_update_requiring_reapproval() -> None:
     """Demonstrate Scenario 2: Update requiring reapproval.
-    
+
     1. User1 submits trade (Draft → PendingApproval)
     2. User2 updates notional amount (PendingApproval → NeedsReapproval)
     3. User1 reapproves (NeedsReapproval → Approved)
@@ -165,7 +165,7 @@ def scenario_2_update_requiring_reapproval() -> None:
 
 def scenario_3_cancellation() -> None:
     """Demonstrate Scenario 3: Cancellation.
-    
+
     1. User1 submits trade (Draft → PendingApproval)
     2. User2 cancels (PendingApproval → Cancelled)
     """

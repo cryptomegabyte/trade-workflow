@@ -36,10 +36,10 @@ VALID_CURRENCIES = {
 
 def validate_currency(currency: str) -> None:
     """Validate that a currency code is valid ISO 4217.
-    
+
     Args:
         currency: Three-letter currency code (e.g., "USD", "EUR")
-        
+
     Raises:
         InvalidCurrencyError: If currency code is invalid
     """
@@ -64,12 +64,12 @@ def validate_currency(currency: str) -> None:
 
 def validate_dates(trade_date: date, value_date: date, delivery_date: date) -> None:
     """Validate that dates are in correct order.
-    
+
     Args:
         trade_date: When trade is initiated
         value_date: When trade value is realized
         delivery_date: When assets are delivered
-        
+
     Raises:
         InvalidDateOrderError: If dates are not in correct order
     """
@@ -82,11 +82,11 @@ def validate_dates(trade_date: date, value_date: date, delivery_date: date) -> N
 
 def validate_underlying(notional_currency: str, underlying: list[str]) -> None:
     """Validate that notional currency is part of underlying currencies.
-    
+
     Args:
         notional_currency: The notional currency code
         underlying: List of underlying currency codes
-        
+
     Raises:
         InvalidUnderlyingError: If notional currency is not in underlying
     """
@@ -99,10 +99,10 @@ def validate_underlying(notional_currency: str, underlying: list[str]) -> None:
 
 def validate_trade_data(trade_data: dict[str, Any]) -> None:
     """Validate complete trade data against all business rules.
-    
+
     Args:
         trade_data: Dictionary containing all trade fields
-        
+
     Raises:
         ValidationError: If any validation rule fails
     """
@@ -135,7 +135,7 @@ def validate_authorization(
     current_state: TradeState
 ) -> None:
     """Validate that user is authorized to perform the action.
-    
+
     Authorization Rules:
     - Submit: Anyone (they become the requester)
     - Accept: Only approvers (not the requester)
@@ -144,13 +144,13 @@ def validate_authorization(
     - SendToExecute: Only approvers
     - Book: Anyone (requester or approver)
     - Cancel: Anyone (requester or approver)
-    
+
     Args:
         action: The action being performed
         user_id: User attempting the action
         requester_id: Original requester of the trade
         current_state: Current state of the trade
-        
+
     Raises:
         UnauthorizedActionError: If user is not authorized
         RequesterCannotApproveError: If requester tries to approve their own trade

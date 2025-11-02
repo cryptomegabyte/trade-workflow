@@ -11,7 +11,7 @@ from .enums import ActionType, Direction, Style, TradeState
 
 class Trade(BaseModel):
     """Immutable trade data model.
-    
+
     Represents a forward contract with all required fields and validation rules.
     """
 
@@ -91,7 +91,7 @@ class ExecutionConfirmation(BaseModel):
 
 class HistoryEntry(BaseModel):
     """Immutable audit log entry recording an action on a trade.
-    
+
     Each entry captures the complete context of what happened, who did it,
     and when it occurred.
     """
@@ -111,7 +111,7 @@ class HistoryEntry(BaseModel):
 
 class TradeVersion(BaseModel):
     """A versioned snapshot of trade data.
-    
+
     Used to track how trade details change over time.
     """
 
@@ -125,7 +125,7 @@ class TradeVersion(BaseModel):
 
 class TradeRecord(BaseModel):
     """Internal record storing complete trade information.
-    
+
     This is the internal storage format used by TradeManager.
     """
 

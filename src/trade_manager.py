@@ -19,13 +19,13 @@ from .validators import validate_authorization, validate_trade_data
 
 class TradeManager:
     """Main API for managing trade lifecycle and workflow.
-    
+
     This class provides the public interface for:
     - Creating and managing trades
     - Performing workflow actions (submit, accept, approve, etc.)
     - Tracking complete audit history
     - Viewing and comparing trade versions
-    
+
     All trades are stored in-memory with complete version history.
     """
 
@@ -40,13 +40,13 @@ class TradeManager:
 
     def _get_trade_record(self, trade_id: str) -> TradeRecord:
         """Get a trade record by ID.
-        
+
         Args:
             trade_id: The trade identifier
-            
+
         Returns:
             The trade record
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
         """
@@ -65,7 +65,7 @@ class TradeManager:
         changes: dict[str, tuple[Any, Any]] | None = None,
     ) -> None:
         """Add an entry to the trade history.
-        
+
         Args:
             trade_id: The trade identifier
             user_id: User performing the action
@@ -93,12 +93,12 @@ class TradeManager:
         self, trade: Trade, user_id: str, current_version: int
     ) -> TradeVersion:
         """Create a new version of a trade.
-        
+
         Args:
             trade: The trade data
             user_id: User creating the version
             current_version: The version number
-            
+
         Returns:
             A new TradeVersion instance
         """
@@ -111,11 +111,11 @@ class TradeManager:
 
     def _compare_trades(self, trade1: Trade, trade2: Trade) -> dict[str, tuple[Any, Any]]:
         """Compare two trade versions and return differences.
-        
+
         Args:
             trade1: First trade (older version)
             trade2: Second trade (newer version)
-            
+
         Returns:
             Dictionary of changes: {field_name: (old_value, new_value)}
         """
@@ -132,20 +132,20 @@ class TradeManager:
 
     def submit(self, user_id: str, trade_details: dict[str, Any]) -> str:
         """Submit a new trade (Draft → PendingApproval).
-        
+
         Creates a new trade request and transitions it to pending approval state.
         The submitting user becomes the requester for this trade.
-        
+
         Args:
             user_id: User submitting the trade (becomes requester)
             trade_details: Dictionary containing all required trade fields
-            
+
         Returns:
             The generated trade ID
-            
+
         Raises:
             ValidationError: If trade data is invalid
-            
+
         Example:
             >>> manager = TradeManager()
             >>> trade_id = manager.submit("user1", {
@@ -200,13 +200,13 @@ class TradeManager:
 
     def accept(self, user_id: str, trade_id: str) -> None:
         """Accept a trade (PendingApproval → Approved).
-        
+
         Approves a pending trade. Only approvers (not the requester) can accept.
-        
+
         Args:
             user_id: User accepting the trade (must be an approver)
             trade_id: The trade identifier
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
             AuthorizationError: If user is not authorized (e.g., is the requester)
@@ -241,14 +241,14 @@ class TradeManager:
 
     def approve(self, user_id: str, trade_id: str) -> None:
         """Reapprove a trade after update (NeedsReapproval → Approved).
-        
+
         After an approver updates a trade, the original requester must reapprove it.
         Only the original requester can perform this action.
-        
+
         Args:
             user_id: User reapproving the trade (must be original requester)
             trade_id: The trade identifier
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
             AuthorizationError: If user is not the original requester
@@ -283,14 +283,14 @@ class TradeManager:
 
     def cancel(self, user_id: str, trade_id: str) -> None:
         """Cancel a trade (Any non-terminal state → Cancelled).
-        
+
         Cancels a trade from any non-terminal state. Both requesters and approvers
         can cancel trades.
-        
+
         Args:
             user_id: User cancelling the trade
             trade_id: The trade identifier
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
             StateTransitionError: If trade is in a terminal state
@@ -324,16 +324,16 @@ class TradeManager:
 
     def update(self, user_id: str, trade_id: str, updated_details: dict[str, Any]) -> None:
         """Update trade details (PendingApproval → NeedsReapproval).
-        
+
         Updates trade details while in pending approval state. Only approvers
         (not the requester) can update. After update, the original requester
         must reapprove the trade.
-        
+
         Args:
             user_id: User updating the trade (must be an approver)
             trade_id: The trade identifier
             updated_details: Dictionary containing fields to update
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
             AuthorizationError: If user is the requester
@@ -392,14 +392,14 @@ class TradeManager:
 
     def send_to_execute(self, user_id: str, trade_id: str) -> None:
         """Send trade to counterparty (Approved → SentToCounterparty).
-        
+
         Sends an approved trade to the counterparty for execution.
         Only approvers can perform this action.
-        
+
         Args:
             user_id: User sending to execute (must be an approver)
             trade_id: The trade identifier
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
             AuthorizationError: If user is the requester
@@ -436,16 +436,16 @@ class TradeManager:
         self, user_id: str, trade_id: str, confirmation: dict[str, Any]
     ) -> None:
         """Book executed trade (SentToCounterparty → Executed).
-        
+
         Books a trade after execution, adding the strike price. Both requesters
         and approvers can book trades.
-        
+
         Args:
             user_id: User booking the trade
             trade_id: The trade identifier
             confirmation: Execution confirmation with strike price
                          Required fields: execution_time, strike, confirmation_id
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
             ValidationError: If confirmation data is invalid
@@ -501,15 +501,15 @@ class TradeManager:
 
     def get_trade_history(self, trade_id: str) -> list[HistoryEntry]:
         """Get complete audit trail for a trade.
-        
+
         Returns all actions performed on the trade in chronological order.
-        
+
         Args:
             trade_id: The trade identifier
-            
+
         Returns:
             List of history entries
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
         """
@@ -520,14 +520,14 @@ class TradeManager:
 
     def get_trade_at_version(self, trade_id: str, version: int) -> Trade:
         """Get trade data as it existed at a specific version.
-        
+
         Args:
             trade_id: The trade identifier
             version: The version number (0-indexed)
-            
+
         Returns:
             Trade data at the specified version
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
             InvalidVersionError: If version number is invalid
@@ -536,25 +536,25 @@ class TradeManager:
 
         try:
             return trade_record.get_trade_at_version(version)
-        except IndexError:
+        except IndexError as e:
             raise InvalidVersionError(
                 f"Invalid version {version} for trade {trade_id}. "
                 f"Valid versions: 0-{trade_record.current_version}"
-            )
+            ) from e
 
     def compare_versions(
         self, trade_id: str, version1: int, version2: int
     ) -> dict[str, tuple[Any, Any]]:
         """Compare two versions of a trade and show differences.
-        
+
         Args:
             trade_id: The trade identifier
             version1: First version number (older)
             version2: Second version number (newer)
-            
+
         Returns:
             Dictionary of changes: {field_name: (old_value, new_value)}
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
             InvalidVersionError: If either version number is invalid
@@ -566,13 +566,13 @@ class TradeManager:
 
     def get_current_trade(self, trade_id: str) -> Trade:
         """Get the current version of a trade.
-        
+
         Args:
             trade_id: The trade identifier
-            
+
         Returns:
             Current trade data
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
         """
@@ -581,13 +581,13 @@ class TradeManager:
 
     def get_trade_state(self, trade_id: str) -> TradeState:
         """Get the current state of a trade.
-        
+
         Args:
             trade_id: The trade identifier
-            
+
         Returns:
             Current trade state
-            
+
         Raises:
             TradeNotFoundError: If trade does not exist
         """
