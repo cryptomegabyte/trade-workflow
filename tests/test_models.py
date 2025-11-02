@@ -128,3 +128,51 @@ class TestTradeValidation:
         
         with pytest.raises(ValidationError):
             trade.notional_amount = Decimal("2000000")  # type: ignore
+
+    def test_non_alphabetic_notional_currency(self) -> None:
+        """Test that non-alphabetic notional currency raises error."""
+        with pytest.raises(ValidationError, match="must be alphabetic"):
+            Trade(
+                trading_entity="Goldman Sachs",
+                counterparty="JP Morgan",
+                direction=Direction.BUY,
+                style=Style.FORWARD,
+                notional_currency="US1",  # Contains number
+                notional_amount=Decimal("1000000"),
+                underlying=["USD", "EUR"],
+                trade_date=date(2025, 11, 1),
+                value_date=date(2025, 11, 15),
+                delivery_date=date(2025, 12, 1),
+            )
+
+    def test_underlying_wrong_length(self) -> None:
+        """Test that underlying with wrong length currency raises error."""
+        with pytest.raises(ValidationError, match="Invalid currency code in underlying"):
+            Trade(
+                trading_entity="Goldman Sachs",
+                counterparty="JP Morgan",
+                direction=Direction.BUY,
+                style=Style.FORWARD,
+                notional_currency="USD",
+                notional_amount=Decimal("1000000"),
+                underlying=["USD", "EU"],  # EU is only 2 chars
+                trade_date=date(2025, 11, 1),
+                value_date=date(2025, 11, 15),
+                delivery_date=date(2025, 12, 1),
+            )
+
+    def test_underlying_non_alphabetic(self) -> None:
+        """Test that non-alphabetic underlying currency raises error."""
+        with pytest.raises(ValidationError, match="must be alphabetic"):
+            Trade(
+                trading_entity="Goldman Sachs",
+                counterparty="JP Morgan",
+                direction=Direction.BUY,
+                style=Style.FORWARD,
+                notional_currency="USD",
+                notional_amount=Decimal("1000000"),
+                underlying=["USD", "EU1"],  # Contains number
+                trade_date=date(2025, 11, 1),
+                value_date=date(2025, 11, 15),
+                delivery_date=date(2025, 12, 1),
+            )

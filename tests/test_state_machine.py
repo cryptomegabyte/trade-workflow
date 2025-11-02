@@ -152,6 +152,34 @@ class TestGetAllowedActions:
         assert TradeStateMachine.get_allowed_actions(TradeState.CANCELLED) == []
 
 
+class TestStateMachineEdgeCases:
+    """Tests for edge cases in state machine."""
+
+    def test_missing_state_transition_mapping(self, monkeypatch) -> None:
+        """Test that missing STATE_TRANSITIONS entry raises error."""
+        # Save original
+        original_state_transitions = TradeStateMachine.STATE_TRANSITIONS.copy()
+        
+        # Create a copy with a missing entry
+        modified_transitions = original_state_transitions.copy()
+        # Remove one valid transition from STATE_TRANSITIONS
+        del modified_transitions[(TradeState.DRAFT, ActionType.SUBMIT)]
+        
+        # Monkey patch
+        monkeypatch.setattr(
+            TradeStateMachine,
+            "STATE_TRANSITIONS",
+            modified_transitions
+        )
+        
+        # This should trigger the defensive error on line 104
+        with pytest.raises(
+            InvalidStateTransitionError,
+            match="No state transition defined"
+        ):
+            TradeStateMachine.get_next_state(TradeState.DRAFT, ActionType.SUBMIT)
+
+
 class TestIsTerminalState:
     """Tests for checking if a state is terminal."""
 
