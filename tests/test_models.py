@@ -125,7 +125,7 @@ class TestTradeValidation:
             value_date=date(2025, 11, 15),
             delivery_date=date(2025, 12, 1),
         )
-        
+
         with pytest.raises(ValidationError):
             trade.notional_amount = Decimal("2000000")  # type: ignore
 

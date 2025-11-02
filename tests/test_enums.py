@@ -1,6 +1,5 @@
 """Tests for enums module."""
 
-import pytest
 
 from src.enums import ActionType, Direction, Style, TradeState
 

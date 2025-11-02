@@ -45,16 +45,16 @@ def validate_currency(currency: str) -> None:
     """
     if not currency:
         raise InvalidCurrencyError("Currency code cannot be empty")
-    
+
     if len(currency) != 3:
         raise InvalidCurrencyError(f"Currency code must be 3 characters: {currency}")
-    
+
     if not currency.isupper():
         raise InvalidCurrencyError(f"Currency code must be uppercase: {currency}")
-    
+
     if not currency.isalpha():
         raise InvalidCurrencyError(f"Currency code must be alphabetic: {currency}")
-    
+
     if currency not in VALID_CURRENCIES:
         raise InvalidCurrencyError(
             f"Invalid ISO 4217 currency code: {currency}. "
@@ -109,12 +109,12 @@ def validate_trade_data(trade_data: dict[str, Any]) -> None:
     # Currency validation
     if "notional_currency" in trade_data:
         validate_currency(trade_data["notional_currency"])
-    
+
     # Underlying currencies validation
     if "underlying" in trade_data:
         for currency in trade_data["underlying"]:
             validate_currency(currency)
-    
+
     # Date validation
     if all(k in trade_data for k in ["trade_date", "value_date", "delivery_date"]):
         validate_dates(
@@ -122,7 +122,7 @@ def validate_trade_data(trade_data: dict[str, Any]) -> None:
             trade_data["value_date"],
             trade_data["delivery_date"]
         )
-    
+
     # Notional in underlying validation
     if "notional_currency" in trade_data and "underlying" in trade_data:
         validate_underlying(trade_data["notional_currency"], trade_data["underlying"])
@@ -158,7 +158,7 @@ def validate_authorization(
     # Submit - anyone can submit (they become requester)
     if action == ActionType.SUBMIT:
         return
-    
+
     # Accept - only approvers (not requester)
     if action == ActionType.ACCEPT:
         if user_id == requester_id:
@@ -167,7 +167,7 @@ def validate_authorization(
                 "An approver must accept it."
             )
         return
-    
+
     # Update - only approvers (not requester)
     if action == ActionType.UPDATE:
         if user_id == requester_id:
@@ -176,7 +176,7 @@ def validate_authorization(
                 "Only an approver can update it."
             )
         return
-    
+
     # Approve (reapproval after update) - only original requester
     if action == ActionType.APPROVE:
         if user_id != requester_id:
@@ -185,7 +185,7 @@ def validate_authorization(
                 f"User {user_id} is not authorized."
             )
         return
-    
+
     # SendToExecute - only approvers
     if action == ActionType.SEND_TO_EXECUTE:
         if user_id == requester_id:
@@ -194,7 +194,7 @@ def validate_authorization(
                 "An approver must perform this action."
             )
         return
-    
+
     # Book and Cancel - anyone can do these
     if action in (ActionType.BOOK, ActionType.CANCEL):
         return

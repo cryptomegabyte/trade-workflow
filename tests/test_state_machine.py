@@ -159,19 +159,19 @@ class TestStateMachineEdgeCases:
         """Test that missing STATE_TRANSITIONS entry raises error."""
         # Save original
         original_state_transitions = TradeStateMachine.STATE_TRANSITIONS.copy()
-        
+
         # Create a copy with a missing entry
         modified_transitions = original_state_transitions.copy()
         # Remove one valid transition from STATE_TRANSITIONS
         del modified_transitions[(TradeState.DRAFT, ActionType.SUBMIT)]
-        
+
         # Monkey patch
         monkeypatch.setattr(
             TradeStateMachine,
             "STATE_TRANSITIONS",
             modified_transitions
         )
-        
+
         # This should trigger the defensive error on line 104
         with pytest.raises(
             InvalidStateTransitionError,

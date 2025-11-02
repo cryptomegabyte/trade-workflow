@@ -2,7 +2,7 @@
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -29,7 +29,7 @@ class Trade(BaseModel):
     trade_date: date = Field(..., description="When trade is initiated")
     value_date: date = Field(..., description="When trade value is realized")
     delivery_date: date = Field(..., description="When assets are delivered")
-    strike: Optional[Decimal] = Field(
+    strike: Decimal | None = Field(
         None, description="Agreed rate (only available after execution)"
     )
 
@@ -102,7 +102,7 @@ class HistoryEntry(BaseModel):
     from_state: TradeState = Field(..., description="State before transition")
     to_state: TradeState = Field(..., description="State after transition")
     version: int = Field(..., ge=0, description="Trade version after this action")
-    changes: Optional[dict[str, tuple[Any, Any]]] = Field(
+    changes: dict[str, tuple[Any, Any]] | None = Field(
         None, description="Field changes in format {field: (old_value, new_value)}"
     )
 

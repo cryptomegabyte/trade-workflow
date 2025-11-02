@@ -1,6 +1,5 @@
 """State machine for managing trade workflow transitions."""
 
-from typing import Optional
 
 from .enums import ActionType, TradeState
 from .exceptions import InvalidStateTransitionError, TerminalStateError

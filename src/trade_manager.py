@@ -2,8 +2,7 @@
 
 import uuid
 from datetime import datetime, timezone
-from decimal import Decimal
-from typing import Any, Optional
+from typing import Any
 
 from .enums import ActionType, TradeState
 from .exceptions import InvalidVersionError, TradeNotFoundError
@@ -63,7 +62,7 @@ class TradeManager:
         from_state: TradeState,
         to_state: TradeState,
         version: int,
-        changes: Optional[dict[str, tuple[Any, Any]]] = None,
+        changes: dict[str, tuple[Any, Any]] | None = None,
     ) -> None:
         """Add an entry to the trade history.
         
@@ -121,14 +120,14 @@ class TradeManager:
             Dictionary of changes: {field_name: (old_value, new_value)}
         """
         changes: dict[str, tuple[Any, Any]] = {}
-        
+
         for field in Trade.model_fields:
             old_value = getattr(trade1, field)
             new_value = getattr(trade2, field)
-            
+
             if old_value != new_value:
                 changes[field] = (old_value, new_value)
-        
+
         return changes
 
     def submit(self, user_id: str, trade_details: dict[str, Any]) -> str:
@@ -164,16 +163,16 @@ class TradeManager:
         """
         # Validate trade data
         validate_trade_data(trade_details)
-        
+
         # Create Trade object (Pydantic will validate)
         trade = Trade(**trade_details)
-        
+
         # Generate trade ID
         trade_id = self._generate_trade_id()
-        
+
         # Create initial version
         version = self._create_new_version(trade, user_id, 0)
-        
+
         # Create trade record
         trade_record = TradeRecord(
             trade_id=trade_id,
@@ -183,10 +182,10 @@ class TradeManager:
             versions=[version],
             created_at=datetime.now(timezone.utc),
         )
-        
+
         # Store trade
         self._trades[trade_id] = trade_record
-        
+
         # Add history entry
         self._add_history_entry(
             trade_id=trade_id,
@@ -196,7 +195,7 @@ class TradeManager:
             to_state=TradeState.PENDING_APPROVAL,
             version=0,
         )
-        
+
         return trade_id
 
     def accept(self, user_id: str, trade_id: str) -> None:
@@ -214,7 +213,7 @@ class TradeManager:
             StateTransitionError: If trade is not in PendingApproval state
         """
         trade_record = self._get_trade_record(trade_id)
-        
+
         # Validate authorization
         validate_authorization(
             ActionType.ACCEPT,
@@ -222,14 +221,14 @@ class TradeManager:
             trade_record.requester_id,
             trade_record.current_state,
         )
-        
+
         # Validate and get next state
         from_state = trade_record.current_state
         to_state = TradeStateMachine.validate_transition(from_state, ActionType.ACCEPT)
-        
+
         # Update state
         trade_record.current_state = to_state
-        
+
         # Add history entry
         self._add_history_entry(
             trade_id=trade_id,
@@ -256,7 +255,7 @@ class TradeManager:
             StateTransitionError: If trade is not in NeedsReapproval state
         """
         trade_record = self._get_trade_record(trade_id)
-        
+
         # Validate authorization
         validate_authorization(
             ActionType.APPROVE,
@@ -264,14 +263,14 @@ class TradeManager:
             trade_record.requester_id,
             trade_record.current_state,
         )
-        
+
         # Validate and get next state
         from_state = trade_record.current_state
         to_state = TradeStateMachine.validate_transition(from_state, ActionType.APPROVE)
-        
+
         # Update state
         trade_record.current_state = to_state
-        
+
         # Add history entry
         self._add_history_entry(
             trade_id=trade_id,
@@ -297,7 +296,7 @@ class TradeManager:
             StateTransitionError: If trade is in a terminal state
         """
         trade_record = self._get_trade_record(trade_id)
-        
+
         # Validate authorization
         validate_authorization(
             ActionType.CANCEL,
@@ -305,14 +304,14 @@ class TradeManager:
             trade_record.requester_id,
             trade_record.current_state,
         )
-        
+
         # Validate and get next state
         from_state = trade_record.current_state
         to_state = TradeStateMachine.validate_transition(from_state, ActionType.CANCEL)
-        
+
         # Update state
         trade_record.current_state = to_state
-        
+
         # Add history entry
         self._add_history_entry(
             trade_id=trade_id,
@@ -342,7 +341,7 @@ class TradeManager:
             StateTransitionError: If trade is not in PendingApproval state
         """
         trade_record = self._get_trade_record(trade_id)
-        
+
         # Validate authorization
         validate_authorization(
             ActionType.UPDATE,
@@ -350,36 +349,36 @@ class TradeManager:
             trade_record.requester_id,
             trade_record.current_state,
         )
-        
+
         # Validate and get next state
         from_state = trade_record.current_state
         to_state = TradeStateMachine.validate_transition(from_state, ActionType.UPDATE)
-        
+
         # Get current trade data
         current_trade = trade_record.get_current_trade()
         current_data = current_trade.model_dump()
-        
+
         # Merge with updates
         updated_data = {**current_data, **updated_details}
-        
+
         # Validate updated data
         validate_trade_data(updated_data)
-        
+
         # Create new Trade object
         updated_trade = Trade(**updated_data)
-        
+
         # Calculate changes
         changes = self._compare_trades(current_trade, updated_trade)
-        
+
         # Create new version
         new_version_number = len(trade_record.versions)
         new_version = self._create_new_version(updated_trade, user_id, new_version_number)
-        
+
         # Update trade record
         trade_record.versions.append(new_version)
         trade_record.current_version = new_version_number
         trade_record.current_state = to_state
-        
+
         # Add history entry
         self._add_history_entry(
             trade_id=trade_id,
@@ -407,7 +406,7 @@ class TradeManager:
             StateTransitionError: If trade is not in Approved state
         """
         trade_record = self._get_trade_record(trade_id)
-        
+
         # Validate authorization
         validate_authorization(
             ActionType.SEND_TO_EXECUTE,
@@ -415,14 +414,14 @@ class TradeManager:
             trade_record.requester_id,
             trade_record.current_state,
         )
-        
+
         # Validate and get next state
         from_state = trade_record.current_state
         to_state = TradeStateMachine.validate_transition(from_state, ActionType.SEND_TO_EXECUTE)
-        
+
         # Update state
         trade_record.current_state = to_state
-        
+
         # Add history entry
         self._add_history_entry(
             trade_id=trade_id,
@@ -453,7 +452,7 @@ class TradeManager:
             StateTransitionError: If trade is not in SentToCounterparty state
         """
         trade_record = self._get_trade_record(trade_id)
-        
+
         # Validate authorization
         validate_authorization(
             ActionType.BOOK,
@@ -461,34 +460,34 @@ class TradeManager:
             trade_record.requester_id,
             trade_record.current_state,
         )
-        
+
         # Validate and get next state
         from_state = trade_record.current_state
         to_state = TradeStateMachine.validate_transition(from_state, ActionType.BOOK)
-        
+
         # Validate execution confirmation
         exec_conf = ExecutionConfirmation(**confirmation)
-        
+
         # Get current trade and add strike price
         current_trade = trade_record.get_current_trade()
         current_data = current_trade.model_dump()
         current_data["strike"] = exec_conf.strike
-        
+
         # Create new trade with strike
         updated_trade = Trade(**current_data)
-        
+
         # Calculate changes
         changes = self._compare_trades(current_trade, updated_trade)
-        
+
         # Create new version
         new_version_number = len(trade_record.versions)
         new_version = self._create_new_version(updated_trade, user_id, new_version_number)
-        
+
         # Update trade record
         trade_record.versions.append(new_version)
         trade_record.current_version = new_version_number
         trade_record.current_state = to_state
-        
+
         # Add history entry
         self._add_history_entry(
             trade_id=trade_id,
@@ -516,7 +515,7 @@ class TradeManager:
         """
         # Verify trade exists
         self._get_trade_record(trade_id)
-        
+
         return self._history.get(trade_id, [])
 
     def get_trade_at_version(self, trade_id: str, version: int) -> Trade:
@@ -534,7 +533,7 @@ class TradeManager:
             InvalidVersionError: If version number is invalid
         """
         trade_record = self._get_trade_record(trade_id)
-        
+
         try:
             return trade_record.get_trade_at_version(version)
         except IndexError:
@@ -562,7 +561,7 @@ class TradeManager:
         """
         trade1 = self.get_trade_at_version(trade_id, version1)
         trade2 = self.get_trade_at_version(trade_id, version2)
-        
+
         return self._compare_trades(trade1, trade2)
 
     def get_current_trade(self, trade_id: str) -> Trade:

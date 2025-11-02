@@ -44,7 +44,7 @@ def valid_trade_details() -> dict:
 def execution_confirmation() -> dict:
     """Create valid execution confirmation for testing."""
     from datetime import datetime, timezone
-    
+
     return {
         "execution_time": datetime.now(timezone.utc),
         "strike": Decimal("1.0850"),
@@ -60,7 +60,7 @@ class TestSubmit:
     ) -> None:
         """Test that submit creates a new trade."""
         trade_id = manager.submit("user1", valid_trade_details)
-        
+
         assert trade_id.startswith("TRD-")
         assert manager.get_trade_state(trade_id) == TradeState.PENDING_APPROVAL
 
@@ -70,7 +70,7 @@ class TestSubmit:
         """Test that submit creates a history entry."""
         trade_id = manager.submit("user1", valid_trade_details)
         history = manager.get_trade_history(trade_id)
-        
+
         assert len(history) == 1
         assert history[0].user_id == "user1"
         assert history[0].action.value == "Submit"
@@ -84,7 +84,7 @@ class TestSubmit:
             "notional_amount": Decimal("1000000"),
             "underlying": ["USD", "EUR"],
         }
-        
+
         with pytest.raises(ValidationError):
             manager.submit("user1", invalid_trade)
 
@@ -94,7 +94,7 @@ class TestSubmit:
         """Test that submit stores the requester ID."""
         trade_id = manager.submit("user1", valid_trade_details)
         trade_record = manager._get_trade_record(trade_id)
-        
+
         assert trade_record.requester_id == "user1"
 
 
@@ -107,7 +107,7 @@ class TestAccept:
         """Test that accept transitions to Approved state."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.accept("user2", trade_id)
-        
+
         assert manager.get_trade_state(trade_id) == TradeState.APPROVED
 
     def test_accept_creates_history_entry(
@@ -117,7 +117,7 @@ class TestAccept:
         trade_id = manager.submit("user1", valid_trade_details)
         manager.accept("user2", trade_id)
         history = manager.get_trade_history(trade_id)
-        
+
         assert len(history) == 2
         assert history[1].action.value == "Accept"
         assert history[1].user_id == "user2"
@@ -127,7 +127,7 @@ class TestAccept:
     ) -> None:
         """Test that requester cannot accept their own trade."""
         trade_id = manager.submit("user1", valid_trade_details)
-        
+
         with pytest.raises(RequesterCannotApproveError):
             manager.accept("user1", trade_id)
 
@@ -137,7 +137,7 @@ class TestAccept:
         """Test that accepting from wrong state raises error."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.accept("user2", trade_id)  # Now in Approved state
-        
+
         with pytest.raises(StateTransitionError):
             manager.accept("user2", trade_id)  # Can't accept again
 
@@ -151,11 +151,11 @@ class TestApprove:
         """Test approve after an update."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
-        
+
         assert manager.get_trade_state(trade_id) == TradeState.NEEDS_REAPPROVAL
-        
+
         manager.approve("user1", trade_id)
-        
+
         assert manager.get_trade_state(trade_id) == TradeState.APPROVED
 
     def test_approve_only_requester_can_reapprove(
@@ -164,7 +164,7 @@ class TestApprove:
         """Test that only requester can reapprove after update."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
-        
+
         with pytest.raises(UnauthorizedActionError):
             manager.approve("user2", trade_id)
 
@@ -178,7 +178,7 @@ class TestCancel:
         """Test cancelling from PendingApproval state."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.cancel("user2", trade_id)
-        
+
         assert manager.get_trade_state(trade_id) == TradeState.CANCELLED
 
     def test_cancel_from_approved(
@@ -188,7 +188,7 @@ class TestCancel:
         trade_id = manager.submit("user1", valid_trade_details)
         manager.accept("user2", trade_id)
         manager.cancel("user1", trade_id)
-        
+
         assert manager.get_trade_state(trade_id) == TradeState.CANCELLED
 
     def test_cancel_anyone_can_cancel(
@@ -197,10 +197,10 @@ class TestCancel:
         """Test that both requester and approver can cancel."""
         trade_id1 = manager.submit("user1", valid_trade_details)
         manager.cancel("user1", trade_id1)  # Requester cancels
-        
+
         trade_id2 = manager.submit("user1", valid_trade_details)
         manager.cancel("user2", trade_id2)  # Approver cancels
-        
+
         assert manager.get_trade_state(trade_id1) == TradeState.CANCELLED
         assert manager.get_trade_state(trade_id2) == TradeState.CANCELLED
 
@@ -213,9 +213,9 @@ class TestUpdate:
     ) -> None:
         """Test that update changes trade data."""
         trade_id = manager.submit("user1", valid_trade_details)
-        
+
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
-        
+
         updated_trade = manager.get_current_trade(trade_id)
         assert updated_trade.notional_amount == Decimal("1200000")
 
@@ -224,12 +224,12 @@ class TestUpdate:
     ) -> None:
         """Test that update creates a new version."""
         trade_id = manager.submit("user1", valid_trade_details)
-        
+
         version0 = manager.get_trade_at_version(trade_id, 0)
         assert version0.notional_amount == Decimal("1000000")
-        
+
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
-        
+
         version1 = manager.get_trade_at_version(trade_id, 1)
         assert version1.notional_amount == Decimal("1200000")
 
@@ -239,7 +239,7 @@ class TestUpdate:
         """Test that update transitions to NeedsReapproval."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
-        
+
         assert manager.get_trade_state(trade_id) == TradeState.NEEDS_REAPPROVAL
 
     def test_update_requester_cannot_update(
@@ -247,7 +247,7 @@ class TestUpdate:
     ) -> None:
         """Test that requester cannot update."""
         trade_id = manager.submit("user1", valid_trade_details)
-        
+
         with pytest.raises(UnauthorizedActionError):
             manager.update("user1", trade_id, {"notional_amount": Decimal("1200000")})
 
@@ -257,10 +257,10 @@ class TestUpdate:
         """Test that update records changes in history."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
-        
+
         history = manager.get_trade_history(trade_id)
         update_entry = history[1]
-        
+
         assert update_entry.changes is not None
         assert "notional_amount" in update_entry.changes
         assert update_entry.changes["notional_amount"] == (
@@ -279,7 +279,7 @@ class TestSendToExecute:
         trade_id = manager.submit("user1", valid_trade_details)
         manager.accept("user2", trade_id)
         manager.send_to_execute("user2", trade_id)
-        
+
         assert manager.get_trade_state(trade_id) == TradeState.SENT_TO_COUNTERPARTY
 
     def test_send_to_execute_requester_cannot(
@@ -288,7 +288,7 @@ class TestSendToExecute:
         """Test that requester cannot send to execute."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.accept("user2", trade_id)
-        
+
         with pytest.raises(UnauthorizedActionError):
             manager.send_to_execute("user1", trade_id)
 
@@ -307,7 +307,7 @@ class TestBook:
         manager.accept("user2", trade_id)
         manager.send_to_execute("user2", trade_id)
         manager.book("user1", trade_id, execution_confirmation)
-        
+
         assert manager.get_trade_state(trade_id) == TradeState.EXECUTED
 
     def test_book_adds_strike_price(
@@ -320,12 +320,12 @@ class TestBook:
         trade_id = manager.submit("user1", valid_trade_details)
         manager.accept("user2", trade_id)
         manager.send_to_execute("user2", trade_id)
-        
+
         trade_before = manager.get_current_trade(trade_id)
         assert trade_before.strike is None
-        
+
         manager.book("user1", trade_id, execution_confirmation)
-        
+
         trade_after = manager.get_current_trade(trade_id)
         assert trade_after.strike == Decimal("1.0850")
 
@@ -340,7 +340,7 @@ class TestBook:
         manager.accept("user2", trade_id)
         manager.send_to_execute("user2", trade_id)
         manager.book("user1", trade_id, execution_confirmation)
-        
+
         version1 = manager.get_trade_at_version(trade_id, 1)
         assert version1.strike == Decimal("1.0850")
 
@@ -355,9 +355,9 @@ class TestHistory:
         trade_id = manager.submit("user1", valid_trade_details)
         manager.accept("user2", trade_id)
         manager.cancel("user1", trade_id)
-        
+
         history = manager.get_trade_history(trade_id)
-        
+
         assert len(history) == 3
         assert history[0].action.value == "Submit"
         assert history[1].action.value == "Accept"
@@ -370,9 +370,9 @@ class TestHistory:
         trade_id = manager.submit("user1", valid_trade_details)
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
         manager.approve("user1", trade_id)
-        
+
         history = manager.get_trade_history(trade_id)
-        
+
         for i in range(len(history) - 1):
             assert history[i].timestamp <= history[i + 1].timestamp
 
@@ -386,10 +386,10 @@ class TestVersionControl:
         """Test getting trade at specific version."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
-        
+
         version0 = manager.get_trade_at_version(trade_id, 0)
         version1 = manager.get_trade_at_version(trade_id, 1)
-        
+
         assert version0.notional_amount == Decimal("1000000")
         assert version1.notional_amount == Decimal("1200000")
 
@@ -399,9 +399,9 @@ class TestVersionControl:
         """Test comparing two versions."""
         trade_id = manager.submit("user1", valid_trade_details)
         manager.update("user2", trade_id, {"notional_amount": Decimal("1200000")})
-        
+
         changes = manager.compare_versions(trade_id, 0, 1)
-        
+
         assert "notional_amount" in changes
         assert changes["notional_amount"] == (Decimal("1000000"), Decimal("1200000"))
 
@@ -410,7 +410,7 @@ class TestVersionControl:
     ) -> None:
         """Test that invalid version number raises error."""
         trade_id = manager.submit("user1", valid_trade_details)
-        
+
         with pytest.raises(InvalidVersionError):
             manager.get_trade_at_version(trade_id, 10)
 
@@ -428,7 +428,7 @@ class TestErrorHandling:
     ) -> None:
         """Test that invalid state transitions raise error."""
         trade_id = manager.submit("user1", valid_trade_details)
-        
+
         # Can't send to execute from PendingApproval
         with pytest.raises(StateTransitionError):
             manager.send_to_execute("user2", trade_id)
