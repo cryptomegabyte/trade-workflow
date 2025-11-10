@@ -22,7 +22,7 @@ A Python library for managing forward contract trade approval workflows with sta
 ```bash
 # Clone and setup
 git clone <repository-url>
-cd validus_tech_test
+cd <repo>
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
